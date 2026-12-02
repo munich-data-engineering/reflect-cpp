@@ -2,6 +2,7 @@
 #define RFL_INTERNAL_FLATTENED_PTR_TUPLE_T_HPP_
 
 #include <type_traits>
+#include <utility>
 
 #include "to_flattened_ptr_tuple.hpp"
 
@@ -10,7 +11,7 @@ namespace internal {
 
 template <class T>
 using flattened_ptr_tuple_t =
-    typename std::invoke_result<decltype(to_flattened_ptr_tuple<T>), T>::type;
+    decltype(to_flattened_ptr_tuple<T>(std::declval<T>()));
 
 }  // namespace internal
 }  // namespace rfl
