@@ -2,14 +2,14 @@
 #define RFL_INTERNAL_FIELD_TUPLE_T_HPP_
 
 #include <type_traits>
+#include <utility>
 
 #include "copy_to_field_tuple.hpp"
 
 namespace rfl::internal {
 
 template <class T>
-using field_tuple_t =
-    typename std::invoke_result<decltype(copy_to_field_tuple<T>), T>::type;
+using field_tuple_t = decltype(copy_to_field_tuple<T>(std::declval<T>()));
 
 }  // namespace rfl::internal
 

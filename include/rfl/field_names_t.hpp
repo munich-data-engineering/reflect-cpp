@@ -1,7 +1,6 @@
 #ifndef RFL_FIELD_NAMES_T_HPP_
 #define RFL_FIELD_NAMES_T_HPP_
 
-#include <functional>
 #include <type_traits>
 
 #include "internal/get_field_names.hpp"
@@ -13,8 +12,8 @@ namespace rfl {
 /// for iteration, validation, or other metaprogramming tasks.
 /// @tparam T The struct type to extract field names from
 template <class T>
-using field_names_t = typename std::invoke_result<
-    decltype(internal::get_field_names<std::remove_cvref_t<T>>)>::type;
+using field_names_t =
+    decltype(internal::get_field_names<std::remove_cvref_t<T>>());
 
 }  // namespace rfl
 
