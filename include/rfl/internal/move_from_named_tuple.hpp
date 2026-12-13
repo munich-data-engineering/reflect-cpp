@@ -2,6 +2,7 @@
 #define RFL_MOVE_FROM_NAMED_TUPLE_HPP_
 
 #include <type_traits>
+#include <utility>
 
 #include "../Tuple.hpp"
 #include "../named_tuple_t.hpp"
@@ -20,8 +21,7 @@ auto make_ptr_fields(PtrNamedTupleType& _n) {
     using T = std::remove_cvref_t<std::remove_pointer_t<typename Field::Type>>;
     if constexpr (is_named_tuple_v<T>) {
       using SubPtrNamedTupleType =
-          typename std::invoke_result<decltype(nt_to_ptr_named_tuple<T>),
-                                      T>::type;
+          decltype(nt_to_ptr_named_tuple<T>(std::declval<T&>()));
       return SubPtrNamedTupleType(_n).fields();
     } else if constexpr (is_flatten_field<Field>::value) {
       using SubPtrFieldTupleType = std::remove_cvref_t<ptr_field_tuple_t<T>>;
