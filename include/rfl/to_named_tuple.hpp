@@ -24,15 +24,15 @@ namespace rfl {
 /// @return A named tuple representation of the struct
 auto to_named_tuple(auto&& _t) {
   using T = std::remove_cvref_t<decltype(_t)>;
-  if constexpr (internal::is_named_tuple_v<std::remove_cvref_t<T>>) {
-    return _t;
-  } else if constexpr (internal::is_field_v<std::remove_cvref_t<T>>) {
-    return make_named_tuple(std::forward<T>(_t));
-  } else if constexpr (std::is_lvalue_reference<T>{}) {
+  if constexpr (internal::is_named_tuple_v<T>) {
+    return std::forward<decltype(_t)>(_t);
+  } else if constexpr (internal::is_field_v<T>) {
+    return make_named_tuple(std::forward<decltype(_t)>(_t));
+  } else if constexpr (std::is_lvalue_reference_v<decltype(_t)>) {
     auto field_tuple = internal::copy_to_field_tuple(_t);
     return internal::move_field_tuple_to_named_tuple(std::move(field_tuple));
   } else {
-    auto field_tuple = internal::move_to_field_tuple(_t);
+    auto field_tuple = internal::move_to_field_tuple(std::move(_t));
     return internal::move_field_tuple_to_named_tuple(std::move(field_tuple));
   }
 }
