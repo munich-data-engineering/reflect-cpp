@@ -2,14 +2,17 @@
 #include <rfl/json.hpp>
 #include <string>
 #include <vector>
+#include <version>
 
 #include "write_and_read.hpp"
 
-#if __has_include(<expected>)
+#if defined(__cpp_lib_expected) && __cpp_lib_expected >= 202202L && \
+    __has_include(<expected>)
 #include <expected>
 #endif
 
-#if defined(__cpp_lib_expected) && __cpp_lib_expected >= 202202L
+#if defined(__cpp_lib_expected) && __cpp_lib_expected >= 202202L && \
+    __has_include(<expected>)
 
 namespace test_expected {
 
