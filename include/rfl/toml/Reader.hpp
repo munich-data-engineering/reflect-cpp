@@ -95,6 +95,25 @@ struct Reader {
         return error("Could not cast the node to int64_t!");
       }
       return static_cast<std::remove_cvref_t<T>>(**ptr);
+    } else if constexpr (std::is_same<std::remove_cvref_t<T>, ::toml::date>()) {
+      const auto ptr = _var->as<::toml::date>();
+      if (!ptr) {
+        return error("Could not cast the node to toml::date!");
+      }
+      return **ptr;
+    } else if constexpr (std::is_same<std::remove_cvref_t<T>, ::toml::time>()) {
+      const auto ptr = _var->as<::toml::time>();
+      if (!ptr) {
+        return error("Could not cast the node to toml::time!");
+      }
+      return **ptr;
+    } else if constexpr (std::is_same<std::remove_cvref_t<T>,
+                                      ::toml::date_time>()) {
+      const auto ptr = _var->as<::toml::date_time>();
+      if (!ptr) {
+        return error("Could not cast the node to toml::date_time!");
+      }
+      return **ptr;
     } else {
       static_assert(rfl::always_false_v<T>, "Unsupported type.");
     }
