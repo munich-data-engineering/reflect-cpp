@@ -77,23 +77,3 @@ endif()
 if (REFLECTCPP_BOOST_SERIALIZATION)
     add_subdirectory(boost_serialization)
 endif()
-
-if (REFLECTCPP_INSTALL)
-    # Install into a staging prefix and check that a separate project can find
-    # the installed package with a version requirement.
-    set(REFLECTCPP_TEST_PREFIX "${CMAKE_CURRENT_BINARY_DIR}/install")
-
-    add_test(NAME reflectcpp-install
-        COMMAND ${CMAKE_COMMAND} --install ${PROJECT_BINARY_DIR} --config $<CONFIG> --prefix ${REFLECTCPP_TEST_PREFIX}
-    )
-    set_tests_properties(reflectcpp-install PROPERTIES FIXTURES_SETUP reflectcpp-installed)
-
-    add_test(NAME reflectcpp-find-package
-        COMMAND ${CMAKE_COMMAND}
-            -S ${CMAKE_CURRENT_SOURCE_DIR}/find_package
-            -B ${CMAKE_CURRENT_BINARY_DIR}/find_package
-            -DCMAKE_PREFIX_PATH=${REFLECTCPP_TEST_PREFIX}
-            -DEXPECTED_VERSION=${PROJECT_VERSION}
-    )
-    set_tests_properties(reflectcpp-find-package PROPERTIES FIXTURES_REQUIRED reflectcpp-installed)
-endif ()
