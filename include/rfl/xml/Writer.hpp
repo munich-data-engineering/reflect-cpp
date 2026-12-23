@@ -9,6 +9,7 @@
 #include "../Ref.hpp"
 #include "../always_false.hpp"
 #include "../common.hpp"
+#include "../internal/float_to_string.hpp"
 
 namespace rfl::xml {
 
@@ -187,8 +188,9 @@ struct RFL_API Writer {
       return _val;  // Return reference to avoid expensive string copy.
     } else if constexpr (std::is_same<std::remove_cvref_t<T>, bool>()) {
       return _val ? "true" : "false";
-    } else if constexpr (std::is_floating_point<std::remove_cvref_t<T>>() ||
-                         std::is_integral<std::remove_cvref_t<T>>()) {
+    } else if constexpr (std::is_floating_point<std::remove_cvref_t<T>>()) {
+      return internal::float_to_string(_val);
+    } else if constexpr (std::is_integral<std::remove_cvref_t<T>>()) {
       return std::to_string(_val);
     } else {
       static_assert(always_false_v<T>, "Unsupported type");
