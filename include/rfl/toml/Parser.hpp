@@ -6,6 +6,7 @@
 #include <toml++/toml.hpp>
 
 #include "../Result.hpp"
+#include "../always_false.hpp"
 #include "../parsing/Parent.hpp"
 #include "../parsing/Parser.hpp"
 #include "../parsing/schema/Type.hpp"
@@ -37,7 +38,10 @@ struct ParserTOMLDateTime {
 
   static schema::Type to_schema(
       std::map<std::string, schema::Type>* /*_definitions*/) {
-    return schema::Type{schema::Type::String{}};
+    static_assert(rfl::always_false_v<ProcessorsType>,
+                  "toml::date / toml::time / toml::date_time cannot be "
+                  "expressed in a schema.");
+    return schema::Type{};
   }
 };
 

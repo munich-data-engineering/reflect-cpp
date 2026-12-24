@@ -111,4 +111,14 @@ end = 10:15:00
   EXPECT_FALSE(rfl::toml::read<DateTimeOnly>("value = 1987-04-19"));
 }
 
+TEST(toml, test_null_node_returns_error) {
+  toml::table table;
+  const auto node = table["missing"].node();
+  ASSERT_EQ(node, nullptr);
+
+  EXPECT_FALSE(rfl::toml::read<toml::date>(node));
+  EXPECT_FALSE(rfl::toml::read<std::string>(node));
+  EXPECT_FALSE(rfl::toml::read<int>(node));
+}
+
 }  // namespace test_date_time

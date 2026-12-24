@@ -67,6 +67,9 @@ struct Reader {
   /// @return The converted value or an error if conversion fails.
   template <class T>
   rfl::Result<T> to_basic_type(const InputVarType& _var) const noexcept {
+    if (!_var) {
+      return error("Could not read the value: The TOML node is null.");
+    }
     if constexpr (std::is_same<std::remove_cvref_t<T>, std::string>()) {
       const auto ptr = _var->as<std::string>();
       if (!ptr) {
