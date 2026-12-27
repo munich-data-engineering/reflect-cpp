@@ -35,6 +35,14 @@ const auto person = Person{...};
 const std::string yaml_string = rfl::yaml::write(person);
 ```
 
+## Generic scalar values
+
+When reading into `rfl::Generic`, quoted strings and scalars tagged with
+`!!str` are kept as strings. Plain scalars are still interpreted using
+the existing boolean and numeric conversions. When writing strings, reflect-cpp
+quotes text that would otherwise be interpreted as a boolean or number, preserving
+the string type when the document is read as `rfl::Generic`.
+
 ## Loading and saving
 
 You can also load and save to disc using a very similar syntax:
