@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <locale>
 #include <rfl.hpp>
 #include <rfl/yaml.hpp>
 #include <string>
@@ -28,6 +29,78 @@ TEST(yaml, generic_string_roundtrip) {
         rfl::yaml::read<rfl::Generic>(rfl::yaml::write(Text{value})).value();
     EXPECT_EQ(rfl::from_generic<Text>(generic).value().a, value);
   }
+}
+
+TEST(yaml, generic_string_scalar_candidates) {
+  for (const std::string value : {"Y",
+                                  "n",
+                                  "YES",
+                                  "No",
+                                  "True",
+                                  "FALSE",
+                                  "on",
+                                  "OFF",
+                                  "0",
+                                  "+0",
+                                  "-0",
+                                  "01",
+                                  "0xFF",
+                                  "1e+3",
+                                  "1E-3",
+                                  "1.",
+                                  ".5",
+                                  "+.Inf",
+                                  "-.INF",
+                                  ".NaN",
+                                  "inf",
+                                  "infinity",
+                                  "nan",
+                                  "nan(payload)",
+                                  "INF ",
+                                  "NaN ",
+                                  "9223372036854775807",
+                                  "-9223372036854775808",
+                                  "18446744073709551616",
+                                  "1234 ",
+                                  " 1234",
+                                  "fAlSe"}) {
+    SCOPED_TRACE(value);
+    const auto encoded = rfl::yaml::write(rfl::Generic(value));
+    const auto decoded = rfl::yaml::read<rfl::Generic>(encoded).value();
+    ASSERT_TRUE(decoded.to_string());
+    EXPECT_EQ(decoded.to_string().value(), value);
+  }
+}
+
+TEST(yaml, generic_ordinary_string_style) {
+  for (const std::string value :
+       {"hello", "name", "tree", "file", "today", "north", "info", "falsehood",
+        "ordinary text"}) {
+    SCOPED_TRACE(value);
+    EXPECT_EQ(rfl::yaml::write(rfl::Generic(value)), value);
+  }
+}
+
+struct ColonDecimalPoint : std::numpunct<char> {
+  char do_decimal_point() const override { return ':'; }
+};
+
+TEST(yaml, generic_string_custom_numeric_locale) {
+  struct RestoreLocale {
+    std::locale previous;
+    ~RestoreLocale() { std::locale::global(previous); }
+  } restore;
+  std::locale::global(
+      std::locale(std::locale::classic(), new ColonDecimalPoint));
+  const std::string value = ":5";
+  double numeric_value;
+  ASSERT_TRUE(YAML::convert<double>::decode(YAML::Node(value), numeric_value));
+  EXPECT_DOUBLE_EQ(numeric_value, 0.5);
+
+  const auto encoded = rfl::yaml::write(rfl::Generic(value));
+  const auto decoded = rfl::yaml::read<rfl::Generic>(encoded).value();
+  ASSERT_TRUE(decoded.to_string());
+  EXPECT_EQ(decoded.to_string().value(), value);
 }
 
 TEST(yaml, generic_tags_and_plain_scalars) {
