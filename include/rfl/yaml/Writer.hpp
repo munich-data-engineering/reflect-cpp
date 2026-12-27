@@ -3,6 +3,7 @@
 
 #include <yaml-cpp/yaml.h>
 
+#include <cstdint>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -173,16 +174,27 @@ class RFL_API Writer {
   void end_object(OutputObjectType* _obj) const;
 
  private:
-  /// @brief Insert YAML literal block indicator if needed for a value.
+  /// @brief Choose a YAML string style that preserves the scalar type.
   /// @tparam T Type of the value.
-  /// @param _var Value to check for literal block formatting.
+  /// @param _var Value to check for string formatting.
   template <class T>
-  void insert_literal_block_if_needed(const T& _var) const {
+  void insert_string_style_if_needed(const T& _var) const {
     if constexpr (std::is_same<std::remove_cvref_t<T>, std::string>()) {
       if (flags_ & string_all_literal ||
           (flags_ & string_multiline_literal &&
            _var.find('\n') != std::string::npos)) {
         (*out_) << YAML::Literal;
+      } else {
+        // The generic reader tries these scalar conversions before strings.
+        const YAML::Node node(_var);
+        bool boolean_value;
+        int64_t integer_value;
+        double float_value;
+        if (YAML::convert<bool>::decode(node, boolean_value) ||
+            YAML::convert<int64_t>::decode(node, integer_value) ||
+            YAML::convert<double>::decode(node, float_value)) {
+          (*out_) << YAML::DoubleQuoted;
+        }
       }
     }
   }
@@ -201,7 +213,7 @@ class RFL_API Writer {
                   std::is_same<std::remove_cvref_t<T>,
                                std::remove_cvref_t<decltype(YAML::Null)>>()) {
       (*out_) << YAML::Key << std::string(_name) << YAML::Value;
-      insert_literal_block_if_needed(_var);
+      insert_string_style_if_needed(_var);
       (*out_) << _var;
     } else if constexpr (std::is_floating_point<std::remove_cvref_t<T>>()) {
       // std::to_string is necessary to ensure that floating point values are
@@ -227,7 +239,7 @@ class RFL_API Writer {
                   std::is_same<std::remove_cvref_t<T>, bool>() ||
                   std::is_same<std::remove_cvref_t<T>,
                                std::remove_cvref_t<decltype(YAML::Null)>>()) {
-      insert_literal_block_if_needed(_var);
+      insert_string_style_if_needed(_var);
       (*out_) << _var;
     } else if constexpr (std::is_floating_point<std::remove_cvref_t<T>>()) {
       // std::to_string is necessary to ensure that floating point values are
