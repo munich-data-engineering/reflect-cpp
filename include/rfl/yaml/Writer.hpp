@@ -4,6 +4,7 @@
 #include <yaml-cpp/yaml.h>
 
 #include <cstdint>
+#include <locale>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -174,6 +175,95 @@ class RFL_API Writer {
   void end_object(OutputObjectType* _obj) const;
 
  private:
+  static constexpr char ascii_lower(const char _ch) noexcept {
+    return _ch >= 'A' && _ch <= 'Z' ? static_cast<char>(_ch + ('a' - 'A'))
+                                    : _ch;
+  }
+
+  static constexpr bool ascii_iequal(const std::string_view _value,
+                                     const std::string_view _lower) noexcept {
+    if (_value.size() != _lower.size()) {
+      return false;
+    }
+    for (size_t i = 0; i < _value.size(); ++i) {
+      if (ascii_lower(_value[i]) != _lower[i]) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  static constexpr bool ascii_whitespace(const char _ch) noexcept {
+    return _ch == ' ' || _ch == '\t' || _ch == '\n' || _ch == '\r' ||
+           _ch == '\f' || _ch == '\v';
+  }
+
+  /// @brief Conservatively filter scalar candidates before using yaml-cpp's
+  /// conversions, keeping ordinary strings off the allocating path.
+  static bool may_be_non_string_scalar(const std::string_view _value) {
+    if (_value.empty()) {
+      return false;
+    }
+    const auto first = ascii_lower(_value.front());
+
+    // With the classic numeric locale, numbers must begin with a digit,
+    // a sign or a decimal point. Retain possible infinity/NaN spellings
+    // for implementations that accept them in stream extraction.
+    if ((first >= '0' && first <= '9') || first == '+' || first == '-' ||
+        first == '.') {
+      return true;
+    }
+    if (_value.size() >= 3) {
+      // If stream extraction supports bare infinities or NaNs, the
+      // remaining characters must be part of the spelling or whitespace.
+      const auto tail = _value.size() == 3 ? ' ' : _value[3];
+      if ((first == 'i' && ascii_lower(_value[1]) == 'n' &&
+           ascii_lower(_value[2]) == 'f' &&
+           (ascii_lower(tail) == 'i' || ascii_whitespace(tail))) ||
+          (first == 'n' && ascii_lower(_value[1]) == 'a' &&
+           ascii_lower(_value[2]) == 'n' &&
+           (tail == '(' || ascii_whitespace(tail)))) {
+        return true;
+      }
+    }
+
+    // Screen exactly the boolean spellings yaml-cpp recognizes, ignoring
+    // case here so its own decoder still decides which case forms are valid.
+    switch (first) {
+      case 'y':
+        if (ascii_iequal(_value, "y") || ascii_iequal(_value, "yes")) {
+          return true;
+        }
+        break;
+      case 'n':
+        if (ascii_iequal(_value, "n") || ascii_iequal(_value, "no")) {
+          return true;
+        }
+        break;
+      case 't':
+        if (ascii_iequal(_value, "true")) {
+          return true;
+        }
+        break;
+      case 'f':
+        if (ascii_iequal(_value, "false")) {
+          return true;
+        }
+        break;
+      case 'o':
+        if (ascii_iequal(_value, "on") || ascii_iequal(_value, "off")) {
+          return true;
+        }
+        break;
+      default:
+        break;
+    }
+
+    // Numeric extraction in yaml-cpp uses the global C++ locale. Custom
+    // decimal separators or num_get facets can recognize other prefixes.
+    return std::locale() != std::locale::classic();
+  }
+
   /// @brief Choose a YAML string style that preserves the scalar type.
   /// @tparam T Type of the value.
   /// @param _var Value to check for string formatting.
@@ -184,7 +274,7 @@ class RFL_API Writer {
           (flags_ & string_multiline_literal &&
            _var.find('\n') != std::string::npos)) {
         (*out_) << YAML::Literal;
-      } else {
+      } else if (may_be_non_string_scalar(_var)) {
         // The generic reader tries these scalar conversions before strings.
         const YAML::Node node(_var);
         bool boolean_value;
