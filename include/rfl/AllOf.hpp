@@ -1,6 +1,9 @@
 #ifndef RFL_ALLOF_HPP_
 #define RFL_ALLOF_HPP_
 
+#include <memory>
+#include <optional>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -8,6 +11,32 @@
 #include "parsing/schema/ValidationType.hpp"
 
 namespace rfl {
+
+namespace internal {
+
+// Unmanaged Error slot: avoids a destructor on the happy path so compilers
+// inline multi-constraint AllOf chains cleanly.
+union AllOfErrorBox {
+  char empty_;
+  Error err_;
+  AllOfErrorBox() noexcept : empty_{} {}
+  ~AllOfErrorBox() noexcept {}
+  AllOfErrorBox(const AllOfErrorBox&) = delete;
+  AllOfErrorBox& operator=(const AllOfErrorBox&) = delete;
+};
+
+template <class Constraint, class T>
+inline bool all_of_step(T& _value, AllOfErrorBox& _err_box) {
+  auto res = Constraint::validate(std::move(_value));
+  if (res) {
+    _value = std::move(*res);
+    return true;
+  }
+  std::construct_at(&_err_box.err_, std::move(res).error());
+  return false;
+}
+
+}  // namespace internal
 
 /// Requires that all of the constraints C and Cs be true.
 template <class C, class... Cs>
@@ -17,7 +46,25 @@ struct AllOf {
   /// @return The value if all constraints pass, otherwise an error
   template <class T>
   static rfl::Result<T> validate(T _value) noexcept {
-    return validate_impl<T, C, Cs...>(std::move(_value));
+    if constexpr (sizeof...(Cs) == 0) {
+      return C::validate(std::move(_value));
+    } else if constexpr (std::is_move_assignable_v<T>) {
+      internal::AllOfErrorBox err_box;
+      if (internal::all_of_step<C>(_value, err_box) &&
+          (internal::all_of_step<Cs>(_value, err_box) && ...)) {
+        return std::move(_value);
+      }
+      rfl::Result<T> out = error(std::move(err_box.err_));
+      std::destroy_at(&err_box.err_);
+      return out;
+    } else {
+      std::optional<rfl::Result<T>> cur(C::validate(std::move(_value)));
+      if (*cur) {
+        (void)(static_cast<bool>(cur.emplace(Cs::validate(std::move(**cur)))) &&
+               ...);
+      }
+      return std::move(*cur);
+    }
   }
 
   /// Converts the validator to a JSON schema type.
@@ -28,20 +75,6 @@ struct AllOf {
     const auto types = std::vector<ValidationType>(
         {C::template to_schema<T>(), Cs::template to_schema<T>()...});
     return ValidationType{ValidationType::AllOf{.types_ = types}};
-  }
-
- private:
-  template <class T, class Head, class... Tail>
-  static rfl::Result<T> validate_impl(T _value) noexcept {
-    if constexpr (sizeof...(Tail) == 0) {
-      return Head::validate(std::move(_value));
-    } else {
-      auto res = Head::validate(std::move(_value));
-      if (!res) {
-        return res;
-      }
-      return validate_impl<T, Tail...>(std::move(*res));
-    }
   }
 };
 

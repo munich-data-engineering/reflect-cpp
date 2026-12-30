@@ -20,7 +20,21 @@ struct OneOf {
   /// @return The value if exactly one constraint passes, otherwise an error
   template <class T>
   static rfl::Result<T> validate(const T& _value) noexcept {
-    return validate_impl<T, C, Cs...>(_value, {});
+    std::vector<Error> errors;
+    if constexpr (sizeof...(Cs) > 0) {
+      errors.reserve(sizeof...(Cs));
+    }
+    const auto check = [&](rfl::Result<T> _res) {
+      if (!_res) {
+        errors.emplace_back(std::move(_res).error());
+      }
+    };
+    check(C::validate(_value));
+    (check(Cs::validate(_value)), ...);
+    if (errors.size() == sizeof...(Cs)) {
+      return _value;
+    }
+    return error(make_error_message(errors));
   }
 
   /// Converts the validator to a JSON schema type.
@@ -47,23 +61,6 @@ struct OneOf {
       stream << "\n" << i + 1 << ") " << _errors.at(i).what();
     }
     return stream.str();
-  }
-
-  template <class T, class Head, class... Tail>
-  static rfl::Result<T> validate_impl(const T& _value,
-                                      std::vector<Error> _errors) {
-    auto res = Head::validate(_value);
-    if (!res) {
-      _errors.emplace_back(std::move(res).error());
-    }
-    if constexpr (sizeof...(Tail) == 0) {
-      if (_errors.size() == sizeof...(Cs)) {
-        return _value;
-      }
-      return error(make_error_message(_errors));
-    } else {
-      return validate_impl<T, Tail...>(_value, std::move(_errors));
-    }
   }
 };
 
