@@ -3,6 +3,7 @@
 
 #include <yaml-cpp/yaml.h>
 
+#include <cmath>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -10,6 +11,7 @@
 #include "../Ref.hpp"
 #include "../always_false.hpp"
 #include "../common.hpp"
+#include "../internal/float_to_string.hpp"
 
 namespace rfl::yaml {
 
@@ -173,6 +175,22 @@ class RFL_API Writer {
   void end_object(OutputObjectType* _obj) const;
 
  private:
+  /// @brief Convert a floating point value to a YAML scalar.
+  /// @details Always contains a decimal point, which ensures that floating
+  /// point values are not read back as integers.
+  /// @tparam T Type of the value.
+  /// @param _var Value to convert.
+  template <class T>
+  static std::string float_to_yaml(const T _var) {
+    if (std::isnan(_var)) {
+      return ".nan";
+    }
+    if (std::isinf(_var)) {
+      return _var > 0 ? ".inf" : "-.inf";
+    }
+    return internal::float_to_string(_var);
+  }
+
   /// @brief Insert YAML literal block indicator if needed for a value.
   /// @tparam T Type of the value.
   /// @param _var Value to check for literal block formatting.
@@ -204,10 +222,8 @@ class RFL_API Writer {
       insert_literal_block_if_needed(_var);
       (*out_) << _var;
     } else if constexpr (std::is_floating_point<std::remove_cvref_t<T>>()) {
-      // std::to_string is necessary to ensure that floating point values are
-      // always written as floats.
       (*out_) << YAML::Key << std::string(_name) << YAML::Value
-              << std::to_string(_var);
+              << float_to_yaml(_var);
     } else if constexpr (std::is_integral<std::remove_cvref_t<T>>()) {
       (*out_) << YAML::Key << std::string(_name) << YAML::Value
               << static_cast<int64_t>(_var);
@@ -230,9 +246,7 @@ class RFL_API Writer {
       insert_literal_block_if_needed(_var);
       (*out_) << _var;
     } else if constexpr (std::is_floating_point<std::remove_cvref_t<T>>()) {
-      // std::to_string is necessary to ensure that floating point values are
-      // always written as floats.
-      (*out_) << std::to_string(_var);
+      (*out_) << float_to_yaml(_var);
     } else if constexpr (std::is_integral<std::remove_cvref_t<T>>()) {
       (*out_) << static_cast<int64_t>(_var);
     } else {

@@ -11,6 +11,7 @@
 #include "../Variant.hpp"
 #include "../always_false.hpp"
 #include "../common.hpp"
+#include "../internal/float_to_string.hpp"
 
 namespace rfl::env {
 
@@ -164,7 +165,7 @@ class RFL_API Writer {
       return OutputVarType{.value = std::to_string(_var)};
 
     } else if constexpr (std::is_floating_point_v<U>) {
-      return OutputVarType{.value = std::to_string(_var)};
+      return OutputVarType{.value = internal::float_to_string(_var)};
 
     } else {
       static_assert(always_false_v<T>,
