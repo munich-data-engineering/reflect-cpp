@@ -8,6 +8,8 @@ For TOML support, you must also include the header `<rfl/toml.hpp>` and include 
 Furthermore, when compiling reflect-cpp, you need to pass `-DREFLECTCPP_TOML=ON` to cmake. If you are using vcpkg or Conan, there
 should be an appropriate feature (vcpkg) or option (Conan) that will abstract this away for you.
 
+TOML is designed as a configuration file format rather than a general-purpose data-transfer or serialization format. reflect-cpp supports reading and writing TOML for configuration-style use cases, but binary or schema-oriented formats are a better fit for data exchange.
+
 
 ## Reading and writing
 
