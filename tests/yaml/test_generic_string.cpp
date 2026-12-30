@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <ios>
 #include <locale>
 #include <rfl.hpp>
 #include <rfl/yaml.hpp>
@@ -81,8 +82,16 @@ TEST(yaml, generic_ordinary_string_style) {
   }
 }
 
-struct ColonDecimalPoint : std::numpunct<char> {
-  char do_decimal_point() const override { return ':'; }
+// Use an explicit extraction facet so the non-numeric prefix is accepted
+// consistently across standard library implementations.
+struct ColonPrefixedNumber : std::num_get<char> {
+  iter_type do_get(iter_type in, iter_type end, std::ios_base& stream,
+                   std::ios_base::iostate& err, double& value) const override {
+    if (in != end && *in == ':') {
+      ++in;
+    }
+    return std::num_get<char>::do_get(in, end, stream, err, value);
+  }
 };
 
 TEST(yaml, generic_string_custom_numeric_locale) {
@@ -91,11 +100,11 @@ TEST(yaml, generic_string_custom_numeric_locale) {
     ~RestoreLocale() { std::locale::global(previous); }
   } restore;
   std::locale::global(
-      std::locale(std::locale::classic(), new ColonDecimalPoint));
+      std::locale(std::locale::classic(), new ColonPrefixedNumber));
   const std::string value = ":5";
   double numeric_value;
   ASSERT_TRUE(YAML::convert<double>::decode(YAML::Node(value), numeric_value));
-  EXPECT_DOUBLE_EQ(numeric_value, 0.5);
+  EXPECT_DOUBLE_EQ(numeric_value, 5.0);
 
   const auto encoded = rfl::yaml::write(rfl::Generic(value));
   const auto decoded = rfl::yaml::read<rfl::Generic>(encoded).value();
