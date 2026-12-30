@@ -22,7 +22,15 @@ reflect-cpp currently contains the following predefined regex patterns:
 - `rfl::AlphaNumeric`
 - `rfl::Base64Encoded`
 - `rfl::Email`
+- `rfl::HexColor`
+- `rfl::IPv4`
+- `rfl::MACAddress`
+- `rfl::Slug`
 - `rfl::UUIDv1`
 - `rfl::UUIDv2`
 - `rfl::UUIDv3`
 - `rfl::UUIDv4`
+- `rfl::UUIDv5`
+- `rfl::UUIDv6`
+- `rfl::UUIDv7`
+- `rfl::UUIDv8`
