@@ -11,7 +11,7 @@ static_assert(parsing::schemaful::IsSchemafulWriter<Writer>,
 
 inline unsigned int SafeSizeToUInt(size_t sizeValue) {
   if (sizeValue >
-      static_cast<size_t>(std::numeric_limits<unsigned int>::max())) {
+      static_cast<size_t>((std::numeric_limits<unsigned int>::max)())) {
     throw std::overflow_error(
         "size_t value is too big to fit into an unsigned int.");
   }

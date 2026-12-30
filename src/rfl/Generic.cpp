@@ -114,8 +114,8 @@ Result<double> Generic::to_double() const noexcept {
 
 Result<int> Generic::to_int() const noexcept {
   if (auto* ptr = std::get_if<int64_t>(&value_)) {
-    if (*ptr < static_cast<int64_t>(std::numeric_limits<int>::min()) ||
-        *ptr > static_cast<int64_t>(std::numeric_limits<int>::max())) {
+    if (*ptr < static_cast<int64_t>((std::numeric_limits<int>::min)()) ||
+        *ptr > static_cast<int64_t>((std::numeric_limits<int>::max)())) {
       return error("rfl::Generic: int64_t value out of range for int.");
     }
     return static_cast<int>(*ptr);
