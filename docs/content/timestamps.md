@@ -80,6 +80,12 @@ Timezone offsets are converted to UTC on read. The write path always outputs UTC
 
 Only `std::chrono::system_clock::time_point` is supported — other clocks like `steady_clock` do not represent calendar time and cannot be serialized as ISO 8601.
 
+## Native TOML dates and times
+
+`rfl::Timestamp` and `std::chrono::system_clock::time_point` are represented as strings in TOML.
+To read and write native TOML dates and times, use `toml::date`, `toml::time` and `toml::date_time`
+instead, see [TOML](supported_formats/toml.md#native-dates-and-times).
+
 ## `std::chrono::duration`
 
 `std::chrono::duration` types are serialized as an object with the count and unit as fields:

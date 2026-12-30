@@ -63,6 +63,45 @@ Note that `std::cout` is also an ostream, so this works as well:
 rfl::toml::write(person, std::cout) << std::endl;
 ```
 
+## Native dates and times
+
+TOML has native date and time types. You can read and write them using the types provided by toml++:
+
+| C++ type          | TOML type                           | Example                                              |
+|-------------------|-------------------------------------|------------------------------------------------------|
+| `toml::date`      | Local Date                          | `1987-04-19`                                         |
+| `toml::time`      | Local Time                          | `08:30:00`                                           |
+| `toml::date_time` | Local Date-Time or Offset Date-Time | `1987-04-19T08:30:00` or `1987-04-19T08:30:00+08:00` |
+
+```cpp
+struct Event {
+    std::string name;
+    toml::date day;
+    toml::time start;
+};
+
+const auto event = Event{.name = "Birthday party",
+                         .day = toml::date{1987, 4, 19},
+                         .start = toml::time{8, 30, 0}};
+
+const std::string toml_string = rfl::toml::write(event);
+```
+
+This results in the following TOML document:
+
+```toml
+day = 1987-04-19
+name = 'Birthday party'
+start = 08:30:00
+```
+
+These types are only supported by the TOML format. If the same struct must also be serialized to
+other formats, such as JSON, use [`rfl::Timestamp`](../timestamps.md) instead. Note that
+`rfl::Timestamp` is represented as a string in TOML, so it cannot read native TOML dates and times.
+
+If you use the [`rfl::DefaultIfMissing`](../processors.md) processor, give your `toml::date` and `toml::date_time`
+fields a default value, because a missing field would otherwise be set to `0000-00-00`, which is not a valid TOML date.
+
 ## Custom constructors
 
 One of the great things about C++ is that it gives you control over

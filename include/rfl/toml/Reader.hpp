@@ -67,6 +67,9 @@ struct Reader {
   /// @return The converted value or an error if conversion fails.
   template <class T>
   rfl::Result<T> to_basic_type(const InputVarType& _var) const noexcept {
+    if (!_var) {
+      return error("Could not read the value: The TOML node is null.");
+    }
     if constexpr (std::is_same<std::remove_cvref_t<T>, std::string>()) {
       const auto ptr = _var->as<std::string>();
       if (!ptr) {
@@ -95,6 +98,25 @@ struct Reader {
         return error("Could not cast the node to int64_t!");
       }
       return static_cast<std::remove_cvref_t<T>>(**ptr);
+    } else if constexpr (std::is_same<std::remove_cvref_t<T>, ::toml::date>()) {
+      const auto ptr = _var->as<::toml::date>();
+      if (!ptr) {
+        return error("Could not cast the node to toml::date!");
+      }
+      return **ptr;
+    } else if constexpr (std::is_same<std::remove_cvref_t<T>, ::toml::time>()) {
+      const auto ptr = _var->as<::toml::time>();
+      if (!ptr) {
+        return error("Could not cast the node to toml::time!");
+      }
+      return **ptr;
+    } else if constexpr (std::is_same<std::remove_cvref_t<T>,
+                                      ::toml::date_time>()) {
+      const auto ptr = _var->as<::toml::date_time>();
+      if (!ptr) {
+        return error("Could not cast the node to toml::date_time!");
+      }
+      return **ptr;
     } else {
       static_assert(rfl::always_false_v<T>, "Unsupported type.");
     }
