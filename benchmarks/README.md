@@ -63,7 +63,7 @@ In summary, it is fair to say that reflect-cpp is among the fastest JSON librari
 - flexbuffers, msgpack and yas are the fastest three formats supported by reflect-cpp. They are particularly fast on datasets with a lot of numerical data, such as *canada*. flexbuffers is usually the fastest at reading data and msgpack is the fastest at writing.
 - JSON is surprisingly fast. This is because reflect-cpp's JSON parser is built on top of yyjson, arguably the fastest JSON library for C or C++.
 - The performance of CBOR is disappointing. We have tried swapping out the underlying library, TinyCBOR, for libcbor, but the results are similar.
-- TOML and YAML are very slow when compared to the other formats. To be fair, these formats emphasize readability rather than speed.
+- TOML and YAML are very slow when compared to the other formats. To be fair, these formats emphasize readability rather than speed. TOML is intended as a configuration file format rather than a general-purpose serialization format, so these numbers are mainly informative for configuration use cases.
 
 In summary, if you are looking for a format that emphasizes speed, msgpack is probably your best bet. Not only does it perform very well on our benchmarks, but there are also many high-quality implementations in other languages. If you are looking for a good trade-off between speed and readability, you should probably just stick with JSON.
 
