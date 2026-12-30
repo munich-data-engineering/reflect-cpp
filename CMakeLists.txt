@@ -537,14 +537,14 @@ if (REFLECTCPP_INSTALL)
         INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/reflectcpp
     )
     write_basic_package_version_file(
-        ${CMAKE_CURRENT_BINARY_DIR}/reflectcpp-version.cmake
+        ${CMAKE_CURRENT_BINARY_DIR}/reflectcpp-config-version.cmake
         COMPATIBILITY SameMinorVersion
     )
 
     install(
         FILES
             "${CMAKE_CURRENT_BINARY_DIR}/reflectcpp-config.cmake"
-            "${CMAKE_CURRENT_BINARY_DIR}/reflectcpp-version.cmake"
+            "${CMAKE_CURRENT_BINARY_DIR}/reflectcpp-config-version.cmake"
         DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/reflectcpp"
     )
 
