@@ -13,8 +13,8 @@ namespace rfl::internal::enums::cpp26 {
 template <class EnumType>
 constexpr auto get_enum_range() {
   return std::make_pair(
-      std::numeric_limits<std::underlying_type_t<EnumType>>::min(),
-      std::numeric_limits<std::underlying_type_t<EnumType>>::max());
+      (std::numeric_limits<std::underlying_type_t<EnumType>>::min)(),
+      (std::numeric_limits<std::underlying_type_t<EnumType>>::max)());
 }
 
 }  // namespace rfl::internal::enums::cpp26

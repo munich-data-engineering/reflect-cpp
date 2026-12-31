@@ -8,6 +8,10 @@ add_executable(
 )
 target_precompile_headers(reflect-cpp-json-tests PRIVATE [["rfl.hpp"]] <iostream> <string> <functional> <gtest/gtest.h>)
 
+# This test includes <windows.h> before rfl.hpp, so it must not get rfl.hpp
+# from the precompiled header first.
+set_source_files_properties(test_windows_h.cpp PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+
 target_include_directories(reflect-cpp-json-tests SYSTEM PRIVATE "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/include")
 
 target_link_libraries(reflect-cpp-json-tests PRIVATE reflectcpp_tests_crt)
