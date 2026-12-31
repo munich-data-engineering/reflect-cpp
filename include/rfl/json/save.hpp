@@ -7,7 +7,7 @@
 #include "../thirdparty/yyjson.h"
 #endif
 
-#include <string>
+#include <filesystem>
 
 #include "../Result.hpp"
 #include "../io/save_string.hpp"
@@ -24,7 +24,7 @@ namespace json {
 /// @param _flag Optional yyjson flags for formatting (use `pretty` for pretty-printing, default: 0)
 /// @return Result containing Nothing on success or an error message on failure
 template <class... Ps>
-Result<Nothing> save(const std::string& _fname, const auto& _obj,
+Result<Nothing> save(const std::filesystem::path& _fname, const auto& _obj,
                      const yyjson_write_flag _flag = 0) {
   const auto write_func = [_flag](const auto& _obj_ref, auto& _stream) -> auto& {
     return write<Ps...>(_obj_ref, _stream, _flag);

@@ -1,6 +1,8 @@
 #ifndef RFL_CSV_CSV_HPP_
 #define RFL_CSV_CSV_HPP_
 
+#include <filesystem>
+
 #include "../Result.hpp"
 #include "../io/load_string.hpp"
 #include "Settings.hpp"
@@ -17,7 +19,7 @@ namespace rfl::csv {
 /// @param _settings Optional CSV parsing settings (delimiter, quoting, etc.)
 /// @return Result containing either an array of parsed objects or an error message
 template <class T, class... Ps>
-Result<T> load(const std::string& _fname,
+Result<T> load(const std::filesystem::path& _fname,
                const Settings& _settings = Settings{}) {
   const auto read_string = [&](const auto& _str) {
     return read<T, Ps...>(_str, _settings);

@@ -88,6 +88,24 @@ TEST_F(FileIO, TextSaveRoundTrip) {
   EXPECT_EQ(*result, data);
 }
 
+TEST_F(FileIO, NonAsciiPaths) {
+  const std::string data = "first\nsecond\n";
+  const auto file = dir / u8"中文 café";
+  ASSERT_TRUE(rfl::io::save_bytes(file, data, write));
+  const auto bytes = rfl::io::load_bytes(file);
+  ASSERT_TRUE(bytes);
+  EXPECT_EQ(std::string(bytes->begin(), bytes->end()), data);
+  ASSERT_TRUE(rfl::io::save_string(file, data, write));
+  const auto text = rfl::io::load_string(file);
+  ASSERT_TRUE(text);
+  EXPECT_EQ(*text, data);
+  EXPECT_TRUE(std::filesystem::exists(file));
+
+  const auto missing = rfl::io::load_string(dir / u8"日本語");
+  ASSERT_FALSE(missing);
+  EXPECT_NE(missing.error().what().find("日本語"), std::string::npos);
+}
+
 TEST_F(FileIO, MissingFilesAndInvalidOutputPaths) {
   EXPECT_FALSE(rfl::io::load_bytes(path()));
   EXPECT_FALSE(rfl::io::load_string(path()));

@@ -1,9 +1,9 @@
 #ifndef RFL_YAML_SAVE_HPP_
 #define RFL_YAML_SAVE_HPP_
 
+#include <filesystem>
 #include <fstream>
 #include <iostream>
-#include <string>
 
 #include "../Processors.hpp"
 #include "../Result.hpp"
@@ -20,7 +20,7 @@ namespace yaml {
 /// @param _obj The object to serialize to YAML
 /// @return Result containing Nothing on success or an error message on failure
 template <class... Ps>
-Result<Nothing> save(const std::string& _fname, const auto& _obj) {
+Result<Nothing> save(const std::filesystem::path& _fname, const auto& _obj) {
   const auto write_func = [](const auto& _obj, auto& _stream) -> auto& {
     return write<Ps...>(_obj, _stream);
   };

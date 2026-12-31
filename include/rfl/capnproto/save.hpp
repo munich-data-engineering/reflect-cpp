@@ -1,8 +1,8 @@
 #ifndef RFL_CAPNPROTO_SAVE_HPP_
 #define RFL_CAPNPROTO_SAVE_HPP_
 
+#include <filesystem>
 #include <iostream>
-#include <string>
 
 #include "../Result.hpp"
 #include "../io/save_bytes.hpp"
@@ -11,7 +11,7 @@
 namespace rfl::capnproto {
 
 template <class... Ps>
-Result<Nothing> save(const std::string& _fname, const auto& _obj) {
+Result<Nothing> save(const std::filesystem::path& _fname, const auto& _obj) {
   const auto write_func = [](const auto& _obj,
                              std::ostream& _stream) -> std::ostream& {
     return write<Ps...>(_obj, _stream);

@@ -1,7 +1,7 @@
 #ifndef RFL_FLEXBUF_SAVE_HPP_
 #define RFL_FLEXBUF_SAVE_HPP_
 
-#include <string>
+#include <filesystem>
 
 #include "../Result.hpp"
 #include "../io/save_bytes.hpp"
@@ -18,7 +18,7 @@ namespace flexbuf {
 /// @param _obj The object to serialize to FlexBuffers
 /// @return Result containing Nothing on success or an error message on failure
 template <class... Ps>
-Result<Nothing> save(const std::string& _fname, const auto& _obj) {
+Result<Nothing> save(const std::filesystem::path& _fname, const auto& _obj) {
   const auto write_func = [](const auto& _obj, auto& _stream) -> auto& {
     return write<Ps...>(_obj, _stream);
   };

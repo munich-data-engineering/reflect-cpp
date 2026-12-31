@@ -1,6 +1,8 @@
 #ifndef RFL_XML_LOAD_HPP_
 #define RFL_XML_LOAD_HPP_
 
+#include <filesystem>
+
 #include "../Result.hpp"
 #include "../io/load_string.hpp"
 #include "read.hpp"
@@ -15,7 +17,7 @@ namespace xml {
 /// @param _fname The filename/path of the XML file to load
 /// @return Result containing either the parsed object of type T or an error message
 template <class T, class... Ps>
-Result<T> load(const std::string& _fname) {
+Result<T> load(const std::filesystem::path& _fname) {
   const auto read_string = [](const auto& _str) {
     return read<T, Ps...>(_str);
   };
