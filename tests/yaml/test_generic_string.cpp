@@ -4,6 +4,7 @@
 #include <locale>
 #include <rfl.hpp>
 #include <rfl/yaml.hpp>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -99,14 +100,26 @@ TEST(yaml, generic_string_custom_numeric_locale) {
     std::locale previous;
     ~RestoreLocale() { std::locale::global(previous); }
   } restore;
-  std::locale::global(
-      std::locale(std::locale::classic(), new ColonPrefixedNumber));
   const std::string value = ":5";
   double numeric_value;
-  ASSERT_TRUE(YAML::convert<double>::decode(YAML::Node(value), numeric_value));
+  std::locale::global(std::locale::classic());
+  ASSERT_FALSE(YAML::convert<double>::decode(YAML::Node(value), numeric_value));
+  std::locale::global(
+      std::locale(std::locale::classic(), new ColonPrefixedNumber));
+
+  std::istringstream stream(value);
+  ASSERT_TRUE(static_cast<bool>(stream >> numeric_value));
   EXPECT_DOUBLE_EQ(numeric_value, 5.0);
 
+  // yaml-cpp 0.8 uses the global locale; 0.9 uses the classic locale.
+  const bool decodes_as_number =
+      YAML::convert<double>::decode(YAML::Node(value), numeric_value);
+  if (decodes_as_number) {
+    EXPECT_DOUBLE_EQ(numeric_value, 5.0);
+  }
+
   const auto encoded = rfl::yaml::write(rfl::Generic(value));
+  EXPECT_EQ(encoded, decodes_as_number ? "\":5\"" : value);
   const auto decoded = rfl::yaml::read<rfl::Generic>(encoded).value();
   ASSERT_TRUE(decoded.to_string());
   EXPECT_EQ(decoded.to_string().value(), value);
