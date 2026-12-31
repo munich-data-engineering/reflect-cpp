@@ -1,7 +1,7 @@
 #ifndef RFL_CEREAL_SAVE_HPP_
 #define RFL_CEREAL_SAVE_HPP_
 
-#include <string>
+#include <filesystem>
 
 #include "../Result.hpp"
 #include "../io/save_bytes.hpp"
@@ -17,7 +17,7 @@ namespace cereal {
 /// @param _obj The object to serialize
 /// @return A Result containing Nothing on success or an error
 template <class... Ps>
-Result<Nothing> save(const std::string& _fname, const auto& _obj) {
+Result<Nothing> save(const std::filesystem::path& _fname, const auto& _obj) {
   const auto write_func = [](const auto& _obj, auto& _stream) -> auto& {
     return write<Ps...>(_obj, _stream);
   };

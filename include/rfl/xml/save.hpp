@@ -1,9 +1,9 @@
 #ifndef RFL_XML_SAVE_HPP_
 #define RFL_XML_SAVE_HPP_
 
+#include <filesystem>
 #include <fstream>
 #include <iostream>
-#include <string>
 
 #include "../Result.hpp"
 #include "../internal/StringLiteral.hpp"
@@ -22,7 +22,7 @@ namespace xml {
 /// @return Result containing Nothing on success or an error message on failure
 template <internal::StringLiteral _root = internal::StringLiteral(""),
           class... Ps>
-Result<Nothing> save(const std::string& _fname, const auto& _obj) {
+Result<Nothing> save(const std::filesystem::path& _fname, const auto& _obj) {
   const auto write_func = [](const auto& _obj, auto& _stream) -> auto& {
     return write<_root, Ps...>(_obj, _stream);
   };

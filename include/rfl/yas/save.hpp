@@ -1,8 +1,8 @@
 #ifndef RFL_YAS_SAVE_HPP_
 #define RFL_YAS_SAVE_HPP_
 
+#include <filesystem>
 #include <iostream>
-#include <string>
 
 #include "../Result.hpp"
 #include "../io/save_bytes.hpp"
@@ -18,7 +18,7 @@ namespace rfl::yas {
 /// @param _obj The object to serialize to YAS binary format
 /// @return Result containing Nothing on success or an error message on failure
 template <class... Ps>
-Result<Nothing> save(const std::string& _fname, const auto& _obj) {
+Result<Nothing> save(const std::filesystem::path& _fname, const auto& _obj) {
   const auto write_func = [](const auto& _obj, auto& _stream) -> auto& {
     return write<Ps...>(_obj, _stream);
   };

@@ -1,10 +1,12 @@
 #include <gtest/gtest.h>
 
 #include <cassert>
+#include <filesystem>
 #include <iostream>
 #include <rfl.hpp>
 #include <rfl/json.hpp>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace test_save_load {
@@ -59,5 +61,25 @@ TEST(json, test_save_load) {
   EXPECT_EQ(string1, string2)
       << "Test failed. Content was not identical." << std::endl
       << std::endl;
+}
+
+TEST(json, test_save_load_filepath) {
+  const auto homer = Person{.first_name = "Homer",
+                            .last_name = "Simpson",
+                            .birthday = "1987-04-19",
+                            .age = 45,
+                            .email = "homer@simpson.com"};
+  const auto expected = rfl::json::write(homer);
+
+  const auto path = std::filesystem::path(u8"homer_中文_café.json");
+  rfl::json::save(path, homer).value();
+  EXPECT_EQ(rfl::json::write(rfl::json::load<Person>(path).value()), expected);
+
+  const std::string fname = "homer_filepath.json";
+  rfl::json::save(fname, homer).value();
+  EXPECT_EQ(rfl::json::write(rfl::json::load<Person>(fname).value()), expected);
+  EXPECT_EQ(rfl::json::write(
+                rfl::json::load<Person>(std::string_view(fname)).value()),
+            expected);
 }
 }  // namespace test_save_load

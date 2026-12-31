@@ -1,6 +1,8 @@
 #ifndef RFL_JSON_LOAD_HPP_
 #define RFL_JSON_LOAD_HPP_
 
+#include <filesystem>
+
 #include "../Result.hpp"
 #include "../io/load_string.hpp"
 #include "read.hpp"
@@ -16,7 +18,8 @@ namespace json {
 /// @param _flag Optional yyjson flags for parsing (default: 0)
 /// @return Result containing either the parsed object of type T or an error message
 template <class T, class... Ps>
-Result<T> load(const std::string& _fname, const yyjson_read_flag _flag = 0) {
+Result<T> load(const std::filesystem::path& _fname,
+               const yyjson_read_flag _flag = 0) {
   const auto read_string = [_flag](const auto& _str) {
     return read<T, Ps...>(_str, _flag);
   };

@@ -1,7 +1,7 @@
 #ifndef RFL_CSV_SAVE_HPP_
 #define RFL_CSV_SAVE_HPP_
 
-#include <string>
+#include <filesystem>
 
 #include "../Result.hpp"
 #include "../io/save_string.hpp"
@@ -19,7 +19,7 @@ namespace rfl::csv {
 /// @param _settings Optional CSV writing settings (delimiter, quoting style, etc.)
 /// @return Result containing Nothing on success or an error message on failure
 template <class... Ps>
-Result<Nothing> save(const std::string& _fname, const auto& _obj,
+Result<Nothing> save(const std::filesystem::path& _fname, const auto& _obj,
                      const Settings& _settings = Settings{}) {
   const auto write_func = [&](const auto& _obj, auto& _stream) -> auto& {
     return write<Ps...>(_obj, _stream, _settings);

@@ -1,7 +1,7 @@
 #ifndef RFL_PARQUET_SAVE_HPP_
 #define RFL_PARQUET_SAVE_HPP_
 
-#include <string>
+#include <filesystem>
 
 #include "../Result.hpp"
 #include "../io/save_bytes.hpp"
@@ -18,7 +18,7 @@ namespace rfl::parquet {
 /// provided).
 /// @return Result<Nothing> indicating success or failure.
 template <class... Ps>
-Result<Nothing> save(const std::string& _fname, const auto& _obj,
+Result<Nothing> save(const std::filesystem::path& _fname, const auto& _obj,
                      const Settings& _settings = Settings{}) {
   /// @brief Writes the object to the output stream using the provided settings.
   /// @param _obj The object to write.
