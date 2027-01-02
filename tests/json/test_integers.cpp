@@ -23,6 +23,21 @@ TEST(json, test_narrow_integer_bounds) {
       R"({"signed_value":0,"unsigned_value":100200})"));
 }
 
+TEST(json, test_signed_integers_above_int64_max) {
+  struct SignedIntegers {
+    int16_t i16;
+    int64_t i64;
+  };
+
+  // Values above INT64_MAX must not wrap around to negative numbers.
+  EXPECT_FALSE(rfl::json::read<SignedIntegers>(
+      R"({"i16":18446744073709551615,"i64":0})"));
+  EXPECT_FALSE(rfl::json::read<SignedIntegers>(
+      R"({"i16":0,"i64":9223372036854775808})"));
+  EXPECT_FALSE(rfl::json::read<SignedIntegers>(
+      R"({"i16":0,"i64":18446744073709551615})"));
+}
+
 TEST(json, test_integers) {
 
   struct Integers {
