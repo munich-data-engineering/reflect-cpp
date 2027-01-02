@@ -7,6 +7,7 @@
 #include "../thirdparty/yyjson.h"
 #endif
 
+#include <cmath>
 #include <cstdint>
 #include <exception>
 #include <limits>
@@ -172,7 +173,20 @@ struct Reader {
       if (!yyjson_is_num(_var.val_)) {
         return error("Could not cast to double.");
       }
-      return static_cast<T>(yyjson_get_num(_var.val_));
+      const auto value = yyjson_get_num(_var.val_);
+      if constexpr (sizeof(std::remove_cvref_t<T>) < sizeof(double)) {
+        // Casting a double outside the range of float is undefined behavior
+        // and would give an infinity that cannot be written back to JSON.
+        // Values up to half a step above the maximum still round to it.
+        using Type = std::remove_cvref_t<T>;
+        const double max = (std::numeric_limits<Type>::max)();
+        const double below = std::nextafter((std::numeric_limits<Type>::max)(),
+                                            static_cast<Type>(0));
+        if (std::abs(value) >= max + (max - below) / 2) {
+          return error("Number is out of range for the target type.");
+        }
+      }
+      return static_cast<T>(value);
 
     } else if constexpr (std::is_unsigned<std::remove_cvref_t<T>>()) {
       if (!yyjson_is_uint(_var.val_)) {
