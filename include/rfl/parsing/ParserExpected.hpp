@@ -1,8 +1,15 @@
 #ifndef RFL_PARSING_PARSER_EXPECTED_HPP_
 #define RFL_PARSING_PARSER_EXPECTED_HPP_
 
-#include <map>
 #include <type_traits>
+#include <version>
+
+#if defined(__cpp_lib_expected) && __cpp_lib_expected >= 202202L && \
+    __has_include(<expected>)
+#include <expected>
+#include <map>
+#include <string>
+#include <utility>
 
 #include "../Field.hpp"
 #include "../NamedTuple.hpp"
@@ -10,9 +17,6 @@
 #include "../Variant.hpp"
 #include "Parser_base.hpp"
 #include "schema/Type.hpp"
-
-#if __has_include(<expected>)
-#include <expected>
 #endif
 
 namespace rfl::parsing {
@@ -24,7 +28,8 @@ struct is_expected : std::false_type {};
 template <class R, class W, class ExpectedType, class ProcessorsType>
 struct ParserExpected;
 
-#if defined(__cpp_lib_expected) && __cpp_lib_expected >= 202202L
+#if defined(__cpp_lib_expected) && __cpp_lib_expected >= 202202L && \
+    __has_include(<expected>)
 
 template <class T, class E>
 struct is_expected<std::expected<T, E>> : std::true_type {};

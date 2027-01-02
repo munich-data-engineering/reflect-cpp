@@ -1,10 +1,11 @@
 #ifndef RFL_PARSING_IS_INPLACE_VECTOR_HPP_
 #define RFL_PARSING_IS_INPLACE_VECTOR_HPP_
 
-#include <cstddef>
 #include <type_traits>
+#include <version>
 
-#if __has_include(<inplace_vector>)
+#if defined(__cpp_lib_inplace_vector) && __has_include(<inplace_vector>)
+#include <cstddef>
 #include <inplace_vector>
 #endif
 
@@ -22,7 +23,7 @@ class is_inplace_vector;
 template <class T>
 class is_inplace_vector : public std::false_type {};
 
-#if defined(__cpp_lib_inplace_vector)
+#if defined(__cpp_lib_inplace_vector) && __has_include(<inplace_vector>)
 template <class T, std::size_t N>
 class is_inplace_vector<std::inplace_vector<T, N>> : public std::true_type {};
 #endif  // __cpp_lib_inplace_vector

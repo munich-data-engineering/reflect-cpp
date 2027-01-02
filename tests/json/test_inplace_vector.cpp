@@ -1,14 +1,15 @@
 #include <rfl.hpp>
 #include <rfl/json.hpp>
 #include <string>
+#include <version>
 
 #include "write_and_read.hpp"
 
-#if __has_include(<inplace_vector>)
+#if defined(__cpp_lib_inplace_vector) && __has_include(<inplace_vector>)
 #include <inplace_vector>
 #endif
 
-#if defined(__cpp_lib_inplace_vector)
+#if defined(__cpp_lib_inplace_vector) && __has_include(<inplace_vector>)
 
 namespace test_inplace_vector {
 
