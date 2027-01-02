@@ -188,6 +188,17 @@ struct Reader {
       if (!yyjson_is_int(_var.val_)) {
         return error("Could not cast to int.");
       }
+      if (yyjson_is_uint(_var.val_)) {
+        // yyjson stores non-negative integers as uint64, which
+        // yyjson_get_sint would reinterpret as a negative number above
+        // INT64_MAX.
+        const auto value = yyjson_get_uint(_var.val_);
+        if (value > static_cast<uint64_t>(
+                        (std::numeric_limits<std::remove_cvref_t<T>>::max)())) {
+          return error("Integer is out of range for the target type.");
+        }
+        return static_cast<T>(value);
+      }
       const auto value = yyjson_get_sint(_var.val_);
       if (value < (std::numeric_limits<std::remove_cvref_t<T>>::min)() ||
           value > (std::numeric_limits<std::remove_cvref_t<T>>::max)()) {
